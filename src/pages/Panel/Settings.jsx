@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Switch } from '@/components/ui/switch';
+import HeroBannersSection from '@/components/panel/HeroBannersSection';
 import PanelShell from '@/components/panel/PanelShell';
 import { rec, useSettings, usePanelMutation } from '@/components/panel/data';
 import { fa, fromToman, idOf, num, toToman } from '@/components/panel/format';
@@ -112,10 +113,13 @@ export default function PanelSettings() {
   const settings = useSettings();
   const setting = settings.data?.[0];
   return (
-    <PanelShell title="تنظیمات" description="قوانین نوبت‌گیری، یادآوری و متن‌ها">
-      <QueryBoundary query={settings} isEmpty={!setting} rows={5}>
-        {setting && <SettingsForm key={`${idOf(setting)}:${setting.updated_at}`} setting={setting} />}
-      </QueryBoundary>
+    <PanelShell title="تنظیمات" description="قوانین نوبت‌گیری، یادآوری، بنرها و متن‌ها">
+      <div className="space-y-6">
+        <QueryBoundary query={settings} isEmpty={!setting} rows={5}>
+          {setting && <SettingsForm key={`${idOf(setting)}:${setting.updated_at}`} setting={setting} />}
+        </QueryBoundary>
+        <HeroBannersSection />
+      </div>
     </PanelShell>
   );
 }

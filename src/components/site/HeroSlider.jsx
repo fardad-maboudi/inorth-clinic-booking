@@ -11,7 +11,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export const HERO_SLIDES = [
   {
     id: 'skin-care',
-    image: '/images/hero-skin-care_converted.avif',
     fallbackColor: '#0f3a37',
     alt: 'کلینیک تخصصی و اتاق مشاوره پوست و زیبایی نیلوفر',
     eyebrow: 'کلینیک زیبایی نیلوفر',
@@ -28,7 +27,6 @@ export const HERO_SLIDES = [
   },
   {
     id: 'laser-tech',
-    image: '/images/hero-laser-tech_converted.avif',
     fallbackColor: '#1a3331',
     alt: 'تجهیزات مدرن لیزر پوست با سیستم خنک‌کننده',
     eyebrow: 'فناوری روز دنیا',
@@ -45,7 +43,6 @@ export const HERO_SLIDES = [
   },
   {
     id: 'relaxation-massage',
-    image: '/images/hero-relaxation-massage_converted.avif',
     fallbackColor: '#1c3634',
     alt: 'فضای آرام ماساژ و ریلکسیشن کلینیک',
     eyebrow: 'آرامش و تندرستی',
@@ -77,6 +74,7 @@ export const MOTION_CONFIG = {
 };
 
 export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
+  const activeSlides = slides && slides.length ? slides : HERO_SLIDES;
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -88,7 +86,8 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
   const pointerInteraction = useRef(false);
   const [keyboardNavigation, setKeyboardNavigation] = useState(false);
 
-  const slideCount = slides.length;
+  const slideCount = activeSlides.length;
+  const safeCurrent = current < slideCount ? current : 0;
 
   const paginate = useCallback(
     (newDirection, instant = false) => {
@@ -178,7 +177,7 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
     }
   }
 
-  const slide = slides[current] || slides[0];
+  const slide = activeSlides[safeCurrent] || activeSlides[0];
   const reduceMotion = Boolean(prefersReduced);
 
   // Full transform strings keep the layered hero transition compositor-friendly.
@@ -299,15 +298,17 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
               exit="exit"
               style={{ backgroundColor: slide.fallbackColor || '#0b3b38' }}
             >
-              <img
-                src={slide.image}
-                alt={slide.alt || ''}
-                className="cl-hero-slide-img"
-                loading={current === 0 ? 'eager' : 'lazy'}
-                fetchPriority={current === 0 ? 'high' : 'low'}
-                decoding="async"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
-              />
+              {slide.image ? (
+                <img
+                  src={slide.image}
+                  alt={slide.alt || ''}
+                  className="cl-hero-slide-img"
+                  loading={current === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={current === 0 ? 'high' : 'low'}
+                  decoding="async"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
+                />
+              ) : null}
               <div className="cl-hero-slide-overlay" aria-hidden="true" />
             </Motion.div>
 
@@ -323,7 +324,7 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
               >
                 {slide.eyebrow ? <p className="cl-eyebrow cl-eyebrow-light">{slide.eyebrow}</p> : null}
                 <h1 className="cl-hero-slide-title">{slide.title}</h1>
-                <p className="cl-hero-slide-subtitle">{slide.subtitle}</p>
+                {slide.subtitle ? <p className="cl-hero-slide-subtitle">{slide.subtitle}</p> : null}
 
                 {(slide.cta || slide.secondaryCta) && (
                   <div className="cl-hero-slide-actions">
@@ -360,8 +361,8 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
           </button>
 
           <div className="cl-hero-dots" role="group" aria-label="انتخاب مستقیم اسلاید">
-            {slides.map((s, index) => {
-              const isActive = index === current;
+            {activeSlides.map((s, index) => {
+              const isActive = index === safeCurrent;
               return (
                 <button
                   key={s.id}

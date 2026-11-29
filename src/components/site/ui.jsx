@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { ChevronLeft } from "lucide-react";
@@ -50,7 +51,33 @@ export function ServiceIcon({ group, color }) {
   );
 }
 
-export function Avatar({ name, color, size = 56 }) {
+export function Avatar({ name, color, size = 56, src }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const showImage = Boolean(src && failedSrc !== src);
+
+  if (showImage) {
+    return (
+      <span
+        className="cl-avatar"
+        style={{
+          "--tile": color || "var(--color-brand-600)",
+          width: size,
+          height: size,
+          overflow: "hidden",
+        }}
+      >
+        <img
+          src={src}
+          alt={name || ""}
+          loading="lazy"
+          decoding="async"
+          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          onError={() => setFailedSrc(src)}
+        />
+      </span>
+    );
+  }
+
   return (
     <span
       className="cl-avatar"
@@ -269,7 +296,8 @@ export function SectionHead({
 export function ServiceCard({ service, staffCount, compact = false }) {
   const id = idOf(service);
   const imageSrc = serviceImageFor(service);
-  const imageFallback = serviceImageFor({ ...service, image: undefined });
+  const [failedSrc, setFailedSrc] = useState(null);
+  const showImage = Boolean(imageSrc && failedSrc !== imageSrc);
   const pkg = service.package?.enabled ? service.package : null;
   return (
     <article
@@ -277,17 +305,15 @@ export function ServiceCard({ service, staffCount, compact = false }) {
       style={{ "--tile": service.color || "var(--color-brand-600)" }}
     >
       <div className="cl-service-visual" aria-hidden="true">
-        <img
-          src={imageSrc}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={(event) => {
-            if (event.currentTarget.dataset.fallback) return;
-            event.currentTarget.dataset.fallback = 'true';
-            event.currentTarget.src = imageFallback;
-          }}
-        />
+        {showImage ? (
+          <img
+            src={imageSrc}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedSrc(imageSrc)}
+          />
+        ) : null}
         <span className="cl-service-group">{service.group || "خدمات تخصصی"}</span>
         <ServiceIcon group={service.group} color={service.color} />
       </div>
@@ -335,8 +361,9 @@ export function StaffCard({ person, services = [] }) {
   const id = idOf(person);
   const remaining = services.length - 2;
   const primaryService = services[0];
-  const image = staffImageFor(person, services);
-  const imageFallback = staffImageFor({ ...person, avatar: undefined, image: undefined }, services).src;
+  const portraitSrc = staffImageFor(person);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const hasPortrait = Boolean(portraitSrc && failedSrc !== portraitSrc);
   const bookingTo = primaryService
     ? `/book?service=${idOf(primaryService)}&staff=${id}`
     : `/book?staff=${id}`;
@@ -346,22 +373,17 @@ export function StaffCard({ person, services = [] }) {
       className="cl-card cl-person"
       style={{ "--tile": person.color || "var(--color-brand-600)" }}
     >
-      <div className={`cl-person-art${image.isPortrait ? " has-portrait" : ""}`}>
-        <img
-          className="cl-person-photo"
-          src={image.src}
-          alt={image.isPortrait ? person.name : ""}
-          loading="lazy"
-          decoding="async"
-          onError={(event) => {
-            if (event.currentTarget.dataset.fallback) return;
-            event.currentTarget.dataset.fallback = 'true';
-            event.currentTarget.src = imageFallback;
-            event.currentTarget.alt = '';
-            event.currentTarget.closest('.cl-person-art')?.classList.remove('has-portrait');
-          }}
-        />
-        <span className="cl-person-art-note">نمایی از فضای درمان</span>
+      <div className={`cl-person-art${hasPortrait ? " has-portrait" : ""}`}>
+        {hasPortrait ? (
+          <img
+            className="cl-person-photo"
+            src={portraitSrc}
+            alt={person.name}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedSrc(portraitSrc)}
+          />
+        ) : null}
         <span className="cl-person-art-avatar">
           <Avatar name={person.name} color={person.color} size={52} />
         </span>
@@ -378,7 +400,7 @@ export function StaffCard({ person, services = [] }) {
           <p className="cl-tags">
             {services.slice(0, 2).map((s) => (
               <span key={idOf(s)} className="cl-chip">
-                {s.group || s.name}
+                {s.name || s.group}
               </span>
             ))}
             {remaining > 0 ? (

@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { bookSlot, listSlots, myCredits } from '@/api/plugins/bookings';
 import SlotPicker from './SlotPicker';
 import { Avatar, ServiceIcon, SkeletonGrid, StateBox } from './ui';
+import { staffImageFor } from './images';
 import { durationLabel, errText, fmtFullDate, fmtTime, idOf, money, nf, normalizePhone, rowsOf } from './format';
 import { useCatalog, useSession } from './hooks';
 
@@ -242,7 +243,7 @@ export default function BookingFlow() {
                 {eligible.map((p) => (
                   <li key={idOf(p)}>
                     <button type="button" className="cl-opt" onClick={() => pickStaff(idOf(p))}>
-                      <Avatar name={p.name} color={p.color} size={52} />
+                      <Avatar name={p.name} color={p.color} size={52} src={staffImageFor(p)} />
                       <span className="cl-opt-body">
                         <strong>{p.name}</strong>
                         <span className="cl-muted cl-small">{p.title}</span>

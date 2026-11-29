@@ -5,7 +5,6 @@
 
 import { getAuthHeaders } from "./auth.js";
 import { JoorchinError } from "@joorchin/client-sdk";
-import { demoMode } from "../demo/install.js";
 import {
   JOORCHIN_SERVER_URL,
   joorchin,
@@ -284,8 +283,7 @@ export function sdkClientIdentity(name = "site-sdk") {
 
 /**
  * Point relative API routes at the configured Joorchin origin for customer-
- * hosted builds. Preserve relative URLs in demo mode so install.js can
- * intercept them. `serverUrl` is an origin; `/api/v1` is appended once.
+ * hosted builds. `serverUrl` is an origin; `/api/v1` is appended once.
  * @param {string|URL|Request} input
  * @returns {string}
  */
@@ -295,7 +293,7 @@ export function joorchinApiUrl(input) {
     : typeof Request !== "undefined" && input instanceof Request
       ? input.url
       : String(input);
-  if (demoMode || !raw) return raw;
+  if (!raw) return raw;
   if (raw.startsWith("/api/v1")) return `${JOORCHIN_SERVER_URL}${raw}`;
   try {
     const pageOrigin = typeof window !== "undefined" ? window.location.origin : JOORCHIN_SERVER_URL;
@@ -353,9 +351,9 @@ export async function joorchinFetch(url, init) {
       ? target === url.url ? url : new Request(target, url)
       : target;
     const requestInit = withClientHeader(init, url);
-    const retryInput = isRequest && !demoMode ? input.clone() : null;
+    const retryInput = isRequest ? input.clone() : null;
     const response = await globalThis.fetch(input, requestInit);
-    if (demoMode || response.status !== 401 || isPublicAuthEndpoint(target)) return response;
+    if (response.status !== 401 || isPublicAuthEndpoint(target)) return response;
 
     const headers = new Headers(requestInit.headers);
     const authorization = headers.get("Authorization");
@@ -556,7 +554,7 @@ export function asRowList(value, total) {
  */
 export async function listEntities(entity, params = {}) {
   const args = normalizeEntityArgs(entity, params);
-  if (!demoMode && sdkSessionMatchesCaller() && !args.envelope) {
+  if (sdkSessionMatchesCaller() && !args.envelope) {
     const rows = await joorchinSdkCall(() => {
       const handler = joorchin.entities[args.entity];
       return args.filter
@@ -582,7 +580,7 @@ export async function listEntities(entity, params = {}) {
  */
 export async function getEntity(entity, id) {
   const args = normalizeEntityArgs(entity, { id });
-  if (!demoMode && sdkSessionMatchesCaller()) {
+  if (sdkSessionMatchesCaller()) {
     return joorchinSdkCall(() => joorchin.entities[args.entity].get(args.id));
   }
   return parseResponse(
@@ -596,7 +594,7 @@ export async function getEntity(entity, id) {
  */
 export async function createEntity(entity, data) {
   const args = normalizeEntityArgs(entity, { data });
-  if (!demoMode && sdkSessionMatchesCaller()) {
+  if (sdkSessionMatchesCaller()) {
     return joorchinSdkCall(() => joorchin.entities[args.entity].create(args.data));
   }
   return parseResponse(
@@ -615,7 +613,7 @@ export async function createEntity(entity, data) {
  */
 export async function updateEntity(entity, id, data) {
   const args = normalizeEntityArgs(entity, { id, data });
-  if (!demoMode && sdkSessionMatchesCaller()) {
+  if (sdkSessionMatchesCaller()) {
     return joorchinSdkCall(() => joorchin.entities[args.entity].update(args.id, args.data));
   }
   return parseResponse(
@@ -633,7 +631,7 @@ export async function updateEntity(entity, id, data) {
  */
 export async function deleteEntity(entity, id) {
   const args = normalizeEntityArgs(entity, { id });
-  if (!demoMode && sdkSessionMatchesCaller()) {
+  if (sdkSessionMatchesCaller()) {
     return joorchinSdkCall(() => joorchin.entities[args.entity].delete(args.id));
   }
   return parseResponse(
@@ -665,32 +663,21 @@ export function pluginDataUrl(pluginId, entity, id) {
  *   `.results` / `.rows`, with `.total` — see `asRowList`.
  */
 export async function listPluginRecords(pluginId, entity, params = {}) {
-  if (!demoMode) {
-    const visitorPlugin = joorchin.site.plugin(pluginId);
-    const options = {
-      filter: params.filter,
-      sort: params.sort,
-      limit: params.limit,
-      skip: params.skip,
-    };
-    const rows = await joorchinSdkCall(() => sdkSessionMatchesCaller()
-      ? visitorPlugin.records(entity).list(options)
-      : visitorPlugin.action(`data/${entity}`, {
-          method: "GET",
-          query: options,
-          headers: sdkAuthHeaders(),
-        }));
-    return asRowList(rows);
-  }
-  const search = new URLSearchParams();
-  if (params.filter) search.set("filter", JSON.stringify(params.filter));
-  if (params.sort) search.set("sort", params.sort);
-  if (params.limit != null) search.set("limit", String(params.limit));
-  if (params.skip != null) search.set("skip", String(params.skip));
-  if (params.envelope) search.set("envelope", "1");
-  const qs = search.toString();
-  const url = pluginDataUrl(pluginId, entity) + (qs ? `?${qs}` : "");
-  return asRowList(await parseResponse(await joorchinFetch(url, fetchOptions())));
+  const visitorPlugin = joorchin.site.plugin(pluginId);
+  const options = {
+    filter: params.filter,
+    sort: params.sort,
+    limit: params.limit,
+    skip: params.skip,
+  };
+  const rows = await joorchinSdkCall(() => sdkSessionMatchesCaller()
+    ? visitorPlugin.records(entity).list(options)
+    : visitorPlugin.action(`data/${entity}`, {
+        method: "GET",
+        query: options,
+        headers: sdkAuthHeaders(),
+      }));
+  return asRowList(rows);
 }
 
 /** One plugin row; the type follows `PluginRowMap` for known plugin entities.
@@ -699,18 +686,13 @@ export async function listPluginRecords(pluginId, entity, params = {}) {
  * @returns {Promise<PluginRow<P, E> & EntityMeta>}
  */
 export async function getPluginRecord(pluginId, entity, id) {
-  if (!demoMode) {
-    const visitorPlugin = joorchin.site.plugin(pluginId);
-    return joorchinSdkCall(() => sdkSessionMatchesCaller()
-      ? visitorPlugin.records(entity).get(id)
-      : visitorPlugin.action(`data/${entity}/${id}`, {
-          method: "GET",
-          headers: sdkAuthHeaders(),
-        }));
-  }
-  return parseResponse(
-    await joorchinFetch(pluginDataUrl(pluginId, entity, id), fetchOptions()),
-  );
+  const visitorPlugin = joorchin.site.plugin(pluginId);
+  return joorchinSdkCall(() => sdkSessionMatchesCaller()
+    ? visitorPlugin.records(entity).get(id)
+    : visitorPlugin.action(`data/${entity}/${id}`, {
+        method: "GET",
+        headers: sdkAuthHeaders(),
+      }));
 }
 
 /** @template {string} P @template {string} E
@@ -865,7 +847,7 @@ export async function requestPluginAction(
   }
   const sdkAction = sdkPluginActionPath(action);
   const sdkMethod = ["GET", "POST", "PUT", "PATCH", "DELETE"].includes(String(method).toUpperCase());
-  if (!demoMode && sdkAction && sdkMethod && sdkPluginQuery(query)) {
+  if (sdkAction && sdkMethod && sdkPluginQuery(query)) {
     return joorchinSdkCall(() => joorchin.site.plugin(pluginId).action(sdkAction, {
       method: String(method).toUpperCase(),
       body: data,
@@ -956,12 +938,9 @@ export function getPublicSettings(pluginId = "ecommerce") {
   const cached = publicSettingsCache.get(pluginId);
   if (cached) return cached;
 
-  const url = `/api/v1/apps/${APP_ID}/plugins/${pluginId}/setup/public`;
   const request = (async () => {
     try {
-      return !demoMode
-        ? await joorchinSdkCall(() => joorchin.site.plugin(pluginId).action("setup/public", { headers: sdkAuthHeaders() }))
-        : await parseResponse(await joorchinFetch(url));
+      return await joorchinSdkCall(() => joorchin.site.plugin(pluginId).action("setup/public", { headers: sdkAuthHeaders() }));
     } catch {
       // Evict so a transient failure does not poison the page: the next mount
       // (or a later navigation) retries instead of caching `{}` forever.

@@ -11,7 +11,6 @@
  * customer-account page. Platform-owned: re-synced from the template.
  */
 import { getAuthHeaders as getSessionHeaders } from "../auth.js";
-import { demoMode } from "../../demo/install.js";
 import {
   joorchin,
   joorchinSessionMatchesAuthorization,
@@ -42,7 +41,7 @@ export function backofficeAuthHeaders() {
 }
 
 function canUseBackofficeSdk() {
-  return !demoMode && joorchinSessionMatchesAuthorization(
+  return joorchinSessionMatchesAuthorization(
     backofficeAuthHeaders().Authorization,
   );
 }

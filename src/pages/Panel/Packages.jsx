@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { consumeCredit, listClientCredits } from '@/api/backoffice/bookings';
+import { listCatalogProducts } from '@/api/backoffice/ecommerce';
 import GrantCreditDialog from '@/components/panel/GrantCreditDialog';
 import PackageOrders from '@/components/panel/PackageOrders';
 import PanelShell from '@/components/panel/PanelShell';
-import { useClients, useLookups, usePanelMutation } from '@/components/panel/data';
+import { useClients, useLookups, usePanelMutation, usePanelQuery } from '@/components/panel/data';
 import { fa, idOf, jalaliShort, toToman } from '@/components/panel/format';
+import { findPackageProduct, syncPackageProduct } from '@/components/panel/packageProduct';
 import { btn } from '@/components/panel/styles';
 import { Card, ConfirmDialog, DataTable, EmptyState, ErrorState, LoadingState, SectionTitle, SelectField, StatusBadge } from '@/components/panel/ui';
 import { cn } from '@/lib/utils';
@@ -43,6 +45,11 @@ export default function PanelPackages() {
   );
   const visible = credits.filter((c) => !onlyActive || c.status === 'active');
   const withPackage = lookups.serviceList.filter((s) => s.package?.enabled);
+  const catalogProducts = usePanelQuery(['catalog-products'], async () => Array.from(await listCatalogProducts({ limit: 200 })));
+  const productRows = catalogProducts.data || [];
+  const activateOnline = usePanelMutation((service) => syncPackageProduct(service, { existingProducts: productRows }), {
+    success: 'خرید آنلاین بسته فعال شد',
+  });
   const consume = usePanelMutation((credit) => consumeCredit(idOf(credit), { sessions: 1, notes: 'کسر دستی توسط پذیرش' }), {
     success: 'یک جلسه از اعتبار کسر شد',
     onSuccess: () => setConsuming(null),
@@ -56,6 +63,24 @@ export default function PanelPackages() {
     { key: 'price', header: 'قیمت بسته', cell: (s) => `${fa(toToman(s.package.price, s.currency))} تومان` },
     { key: 'single', header: 'جلسه‌ای', hideOnMobile: true, cell: (s) => (s.package.sessionCount ? `${fa(Math.round(toToman(s.package.price, s.currency) / s.package.sessionCount))} تومان` : '—') },
     { key: 'days', header: 'اعتبار', cell: (s) => (s.package.validityDays ? `${fa(s.package.validityDays)} روز` : 'بدون انقضا') },
+    {
+      key: 'online',
+      header: 'فروش آنلاین',
+      cell: (s) => {
+        const product = findPackageProduct(productRows, s);
+        if (product && product.active !== false) return <StatusBadge label="فعال" tone="good" />;
+        return (
+          <button
+            type="button"
+            className={cn(btn.outline, btn.sm)}
+            disabled={activateOnline.isPending || catalogProducts.isLoading}
+            onClick={() => activateOnline.mutate(s)}
+          >
+            فعال‌سازی خرید آنلاین
+          </button>
+        );
+      },
+    },
   ];
   const creditCols = [
     { key: 'client', header: 'مشتری', primary: true, cell: (c) => <span className="font-medium">{c._client.fullName}</span> },

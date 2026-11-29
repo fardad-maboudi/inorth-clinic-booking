@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { authenticateMiniApp, clearMiniAppSession, maintainMiniAppSession } from "../runtime/session.js";
-import { applyTelegramTheme, installStudioSimulation, subscribeTelegramRuntime } from "../runtime/telegram.js";
+import { applyTelegramTheme, subscribeTelegramRuntime, telegramWebApp } from "../runtime/telegram.js";
 import { reportMiniAppOpen } from "../runtime/telemetry.js";
 
 const MiniAppSessionContext = createContext(null);
@@ -14,10 +14,10 @@ export default function AuthGate({ children }) {
     let stopSession = () => {};
     async function boot() {
       try {
-        const { app, previewUser } = await installStudioSimulation();
+        const app = telegramWebApp();
         if (!app?.initData) { if (alive) setState({ status: "guest", session: null }); return; }
         applyTelegramTheme(app);
-        const session = await authenticateMiniApp(app, previewUser);
+        const session = await authenticateMiniApp(app);
         if (!alive || !session) return;
         unsubscribe();
         stopSession();

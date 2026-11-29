@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowRight, CalendarX, ChevronLeft, Info, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button.jsx";
+import { staffImageFor } from "@/components/site/images";
 import { useMainButton } from "@/miniapp/runtime/hooks";
 import { useNative } from "./native";
 import { STATUS_LABEL } from "./format";
@@ -94,6 +96,24 @@ export function RowLink({ to, children, className = "" }) {
 
 export function StaffAvatar({ member, size = 44, onDark = false }) {
   const initial = (member?.name ?? "؟").replace(/^(دکتر|سرکار خانم|آقای)\s+/, "").trim().charAt(0) || "؟";
+  const src = staffImageFor(member);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const showImage = Boolean(src && failedSrc !== src);
+
+  if (showImage) {
+    return (
+      <img
+        src={src}
+        alt={member?.name || ""}
+        loading="lazy"
+        decoding="async"
+        style={{ width: size, height: size }}
+        className={`shrink-0 rounded-full object-cover ${onDark ? "ring-1 ring-white/45" : "ring-2 ring-card"}`}
+        onError={() => setFailedSrc(src)}
+      />
+    );
+  }
+
   return (
     <span
       aria-hidden

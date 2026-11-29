@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { createService, updateService } from '@/api/backoffice/bookings';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { usePanelMutation } from './data';
 import { fa, fromToman, idOf, num, toToman } from './format';
+import { syncPackageProduct } from './packageProduct';
 import { btn, inputCls, textareaCls } from './styles';
 import { Field, Spinner } from './ui';
 
@@ -45,7 +47,7 @@ export default function ServiceDialog({ service, resources, onClose }) {
   const currency = service?.currency || 'IRR';
 
   const save = usePanelMutation(
-    () => {
+    async () => {
       const body = {
         name: f.name.trim(),
         group: f.group.trim() || undefined,
@@ -69,7 +71,17 @@ export default function ServiceDialog({ service, resources, onClose }) {
             }
           : { ...(service?.package || {}), enabled: false },
       };
-      return service ? updateService(idOf(service), body) : createService(body);
+      const saved = service ? await updateService(idOf(service), body) : await createService(body);
+      const savedRow = saved?.data && !Array.isArray(saved.data) ? saved.data : saved;
+      const merged = { ...body, ...savedRow, _id: idOf(savedRow) || idOf(service) };
+      if (f.pkgEnabled || service?.package?.enabled) {
+        try {
+          await syncPackageProduct(merged);
+        } catch {
+          toast.warning('خدمت ذخیره شد، اما همگام‌سازی محصول فروشگاه انجام نشد.');
+        }
+      }
+      return saved;
     },
     { success: service ? 'خدمت ذخیره شد' : 'خدمت اضافه شد', onSuccess: onClose },
   );

@@ -2,7 +2,6 @@
  * Single source of truth for the site's active logo and the clinic's public facts.
  * `logoUrl` is overwritten when a logo is generated; the rest is plain content.
  */
-import '../demo/install.js';
 
 export const siteConfig = {
   /** Public asset URL of the active logo SVG, e.g. "/assets/abc123". Empty = none. */
