@@ -2,7 +2,15 @@ import { createClient } from "@joorchin/client-sdk";
 import { resolveJoorchinApiOrigin } from "../config/joorchin-api-origin.js";
 
 const appId = String(import.meta.env.VITE_APP_ID || "6ae869523c5af491ed8a859b");
-const serverUrl = resolveJoorchinApiOrigin(import.meta.env.VITE_JOORCHIN_SERVER_URL);
+export const JOORCHIN_ASSET_ORIGIN = resolveJoorchinApiOrigin(
+  import.meta.env.VITE_JOORCHIN_SERVER_URL,
+);
+// In Vite dev/preview, route API calls through the local `/api` proxy on the
+// current origin so requests stay same-origin and avoid cross-origin CORS errors.
+const serverUrl =
+  import.meta.env.DEV && typeof window !== "undefined"
+    ? window.location.origin
+    : JOORCHIN_ASSET_ORIGIN;
 const apiBaseUrl = `${serverUrl}/api/v1`;
 
 // The site's auth UI and the SDK share one app-scoped access-token key. The

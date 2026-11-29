@@ -1,4 +1,4 @@
-import { JOORCHIN_SERVER_URL } from '@/lib/joorchinClient.js';
+import { JOORCHIN_ASSET_ORIGIN } from '@/lib/joorchinClient.js';
 
 /**
  * Resolve Joorchin relative asset paths (e.g. "/assets/<uuid>") against the
@@ -10,10 +10,10 @@ export function resolveAssetUrl(value) {
   if (!trimmed) return '';
   if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
   if (trimmed.startsWith('/assets/') || trimmed.startsWith('/api/')) {
-    return `${JOORCHIN_SERVER_URL}${trimmed}`;
+    return `${JOORCHIN_ASSET_ORIGIN}${trimmed}`;
   }
   if (trimmed.startsWith('assets/')) {
-    return `${JOORCHIN_SERVER_URL}/${trimmed}`;
+    return `${JOORCHIN_ASSET_ORIGIN}/${trimmed}`;
   }
   return trimmed;
 }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { resolveAssetUrl } from './images';
 
 /**
  * Typed slide configuration data.
@@ -11,6 +12,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export const HERO_SLIDES = [
   {
     id: 'skin-care',
+    image: resolveAssetUrl('/assets/1e5f1b1d-d881-4dd3-b83d-ea29e92d675b'),
     fallbackColor: '#0f3a37',
     alt: 'کلینیک تخصصی و اتاق مشاوره پوست و زیبایی نیلوفر',
     eyebrow: 'کلینیک زیبایی نیلوفر',
@@ -27,6 +29,7 @@ export const HERO_SLIDES = [
   },
   {
     id: 'laser-tech',
+    image: resolveAssetUrl('/assets/290286a8-c0d8-4b6a-ba3f-a75202dd6c36'),
     fallbackColor: '#1a3331',
     alt: 'تجهیزات مدرن لیزر پوست با سیستم خنک‌کننده',
     eyebrow: 'فناوری روز دنیا',
@@ -43,6 +46,7 @@ export const HERO_SLIDES = [
   },
   {
     id: 'relaxation-massage',
+    image: resolveAssetUrl('/assets/27fe5554-063e-4271-bf51-7e0cfdcdfae6'),
     fallbackColor: '#1c3634',
     alt: 'فضای آرام ماساژ و ریلکسیشن کلینیک',
     eyebrow: 'آرامش و تندرستی',
