@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import HeroSlider from '@/components/site/HeroSlider';
+import HeroSlider, { HERO_SLIDES } from '@/components/site/HeroSlider';
+import { loadHeroSlides } from '@/components/site/heroSlides';
 import { listFaqs } from '@/api/plugins/faq-kb';
 import { listSlots } from '@/api/plugins/bookings';
 import Reviews from '@/components/site/Reviews';
@@ -66,13 +67,15 @@ export default function Home() {
   useTitle('');
   const catalog = useCatalog();
   const faqs = useAsync(() => listFaqs({ limit: 4 }).then(rowsOf), []);
+  const heroQuery = useAsync(loadHeroSlides, []);
+  const heroSlides = heroQuery.data?.length ? heroQuery.data : HERO_SLIDES;
   const services = catalog.data?.services ?? [];
   const staff = catalog.data?.staff ?? [];
   const packaged = services.filter((s) => s.package?.enabled);
 
   return (
     <>
-      <HeroSlider slotCard={<NextSlot />} />
+      <HeroSlider slides={heroSlides} slotCard={<NextSlot />} />
 
       {/* <section className="cl-trust-strip" aria-label="مزیت‌های رزرو در کلینیک نیلوفر">
         <div className="cl-wrap">

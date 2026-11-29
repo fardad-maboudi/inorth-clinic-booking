@@ -74,6 +74,7 @@ export const MOTION_CONFIG = {
 };
 
 export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
+  const activeSlides = slides && slides.length ? slides : HERO_SLIDES;
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -85,7 +86,8 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
   const pointerInteraction = useRef(false);
   const [keyboardNavigation, setKeyboardNavigation] = useState(false);
 
-  const slideCount = slides.length;
+  const slideCount = activeSlides.length;
+  const safeCurrent = current < slideCount ? current : 0;
 
   const paginate = useCallback(
     (newDirection, instant = false) => {
@@ -175,7 +177,7 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
     }
   }
 
-  const slide = slides[current] || slides[0];
+  const slide = activeSlides[safeCurrent] || activeSlides[0];
   const reduceMotion = Boolean(prefersReduced);
 
   // Full transform strings keep the layered hero transition compositor-friendly.
@@ -322,7 +324,7 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
               >
                 {slide.eyebrow ? <p className="cl-eyebrow cl-eyebrow-light">{slide.eyebrow}</p> : null}
                 <h1 className="cl-hero-slide-title">{slide.title}</h1>
-                <p className="cl-hero-slide-subtitle">{slide.subtitle}</p>
+                {slide.subtitle ? <p className="cl-hero-slide-subtitle">{slide.subtitle}</p> : null}
 
                 {(slide.cta || slide.secondaryCta) && (
                   <div className="cl-hero-slide-actions">
@@ -359,8 +361,8 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
           </button>
 
           <div className="cl-hero-dots" role="group" aria-label="انتخاب مستقیم اسلاید">
-            {slides.map((s, index) => {
-              const isActive = index === current;
+            {activeSlides.map((s, index) => {
+              const isActive = index === safeCurrent;
               return (
                 <button
                   key={s.id}
