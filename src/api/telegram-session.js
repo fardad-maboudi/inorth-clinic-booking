@@ -9,7 +9,7 @@ let expiresAt = 0;
 let renewal = null;
 let sessionEpoch = 0;
 
-/** @typedef {{user: Record<string, unknown>, actor: string, capabilities: string[], simulated: boolean}} MiniAppSession */
+/** @typedef {{user: Record<string, unknown>, actor: string, capabilities: string[]}} MiniAppSession */
 
 /** @returns {MiniAppSession|null} the current Mini App session, or null before authentication. */
 export function miniAppSession() { return currentSession; }
@@ -27,22 +27,15 @@ function adopt(verified) {
     throw new Error("Invalid Mini App session");
   accessToken = verified.token;
   expiresAt = payload.exp * 1000;
-  currentSession = { user: verified.user, actor: verified.actor, capabilities: verified.capabilities ?? [], simulated: false };
+  currentSession = { user: verified.user, actor: verified.actor, capabilities: verified.capabilities ?? [] };
   return currentSession;
 }
 
 /**
- * @param {Record<string, unknown>} app the app handle (simulated previews carry `__joorchinSimulated`)
- * @param {Record<string, unknown>} [previewUser]
+ * @param {Record<string, unknown>} app
  * @returns {Promise<MiniAppSession|null>}
  */
-export async function authenticateMiniApp(app, previewUser) {
-  if (app?.__joorchinSimulated && previewUser) {
-    clearMiniAppSession();
-    clearInMemoryAuthToken(true);
-    currentSession = { user: previewUser, actor: previewUser.isSiteOwner ? "owner" : "user", capabilities: [], simulated: true };
-    return currentSession;
-  }
+export async function authenticateMiniApp(app) {
   if (!app?.initData) return null;
   try {
     const response = await fetch(AUTH_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ initData: app.initData }) });
@@ -53,7 +46,6 @@ export async function authenticateMiniApp(app, previewUser) {
 
 /** @returns {Promise<MiniAppSession|null>} */
 export async function renewMiniAppSession() {
-  if (currentSession?.simulated) return currentSession;
   if (renewal) return renewal;
   const epoch = sessionEpoch;
   renewal = (async () => {
@@ -77,7 +69,6 @@ export async function renewMiniAppSession() {
  * @returns {() => void} stop function
  */
 export function maintainMiniAppSession(app, onSession, onError) {
-  if (currentSession?.simulated) return () => {};
   let disposed = false;
   let timer;
   let deadline;

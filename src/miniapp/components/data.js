@@ -1,4 +1,3 @@
-import '../../demo/install.js';
 import { listPluginRecords } from "@/api/joorchin";
 import { listResources, listServices } from "@/api/plugins/bookings";
 

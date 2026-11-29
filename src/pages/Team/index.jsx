@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FilterBar, SkeletonGrid, StaffCard, StateBox } from '@/components/site/ui';
 import { errText, idOf, nf } from '@/components/site/format';
 import { useCatalog, useTitle } from '@/components/site/hooks';
+import { staffImageFor } from '@/components/site/images';
 
 export default function TeamPage() {
   useTitle('تیم متخصصان و پزشکان');
@@ -59,7 +60,9 @@ export default function TeamPage() {
           </div>
 
           <div className="cl-team-hero-media">
-            <img src="/images/clinic-team-hero.avif" alt="دو عضو تیم درمانی در حال بررسی پروندهٔ مراجع" fetchPriority="high" decoding="async" />
+            {staff.map(staffImageFor).find(Boolean) ? (
+              <img src={staff.map(staffImageFor).find(Boolean)} alt="تیم درمانی کلینیک" fetchPriority="high" decoding="async" />
+            ) : null}
             <div className="cl-team-image-caption">
               <span>رویکرد نیلوفر</span>
               <strong>تخصص، دقت و همراهی در هر مرحله</strong>

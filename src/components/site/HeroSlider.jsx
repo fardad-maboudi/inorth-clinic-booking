@@ -11,7 +11,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export const HERO_SLIDES = [
   {
     id: 'skin-care',
-    image: '/images/hero-skin-care_converted.avif',
     fallbackColor: '#0f3a37',
     alt: 'کلینیک تخصصی و اتاق مشاوره پوست و زیبایی نیلوفر',
     eyebrow: 'کلینیک زیبایی نیلوفر',
@@ -28,7 +27,6 @@ export const HERO_SLIDES = [
   },
   {
     id: 'laser-tech',
-    image: '/images/hero-laser-tech_converted.avif',
     fallbackColor: '#1a3331',
     alt: 'تجهیزات مدرن لیزر پوست با سیستم خنک‌کننده',
     eyebrow: 'فناوری روز دنیا',
@@ -45,7 +43,6 @@ export const HERO_SLIDES = [
   },
   {
     id: 'relaxation-massage',
-    image: '/images/hero-relaxation-massage_converted.avif',
     fallbackColor: '#1c3634',
     alt: 'فضای آرام ماساژ و ریلکسیشن کلینیک',
     eyebrow: 'آرامش و تندرستی',
@@ -299,15 +296,17 @@ export default function HeroSlider({ slides = HERO_SLIDES, slotCard }) {
               exit="exit"
               style={{ backgroundColor: slide.fallbackColor || '#0b3b38' }}
             >
-              <img
-                src={slide.image}
-                alt={slide.alt || ''}
-                className="cl-hero-slide-img"
-                loading={current === 0 ? 'eager' : 'lazy'}
-                fetchPriority={current === 0 ? 'high' : 'low'}
-                decoding="async"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
-              />
+              {slide.image ? (
+                <img
+                  src={slide.image}
+                  alt={slide.alt || ''}
+                  className="cl-hero-slide-img"
+                  loading={current === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={current === 0 ? 'high' : 'low'}
+                  decoding="async"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
+                />
+              ) : null}
               <div className="cl-hero-slide-overlay" aria-hidden="true" />
             </Motion.div>
 

@@ -65,10 +65,18 @@ export default function PackagesPage() {
 
   const services = catalog.data?.services ?? [];
   const packaged = services.filter((s) => s.package?.enabled);
-  const productFor = (s) =>
-    (products.data?.packages ?? []).find(
-      (p) => Number(p.attributes?.sessions) === Number(s.package.sessionCount) && Number(p.attributes?.validityDays) === Number(s.package.validityDays),
+  const productFor = (s) => {
+    const list = products.data?.packages ?? [];
+    const sid = idOf(s);
+    return (
+      list.find((p) => sid && String(p.attributes?.serviceId || '') === sid) ||
+      list.find(
+        (p) =>
+          Number(p.attributes?.sessions) === Number(s.package.sessionCount) &&
+          Number(p.attributes?.validityDays || 0) === Number(s.package.validityDays || 0),
+      )
     );
+  };
   const loading = catalog.loading || products.loading;
   const error = catalog.error || products.error;
 
@@ -186,7 +194,11 @@ export default function PackagesPage() {
             {packaged.map((s) => {
               const p = s.package;
               const product = productFor(s);
-              const price = product ? product.price : toToman(p.price, s.currency);
+              const price = product
+                ? String(product.currency).toUpperCase() === 'IRR'
+                  ? toToman(product.price, 'IRR')
+                  : product.price
+                : toToman(p.price, s.currency);
               const full = toToman(s.price, s.currency) * Number(p.sessionCount);
               const save = full > 0 ? Math.round((1 - price / full) * 100) : 0;
               const perSession = Math.round(price / Number(p.sessionCount || 1));
@@ -230,7 +242,7 @@ export default function PackagesPage() {
                   </div>
 
                   <ul className="cl-ticks">
-                    <li>اعتبار زمانی {nf(p.validityDays)} روز از لحظهٔ خرید</li>
+                    <li>{p.validityDays ? `اعتبار زمانی ${nf(p.validityDays)} روز از لحظهٔ خرید` : 'بدون محدودیت زمانی برای استفاده'}</li>
                     <li>رزرو آزاد و منعطف نوبت هر جلسه از بخش حساب کاربری</li>
                     <li>ارزیابی روند و پیگیری مداوم زیر نظر متخصص کلینیک</li>
                   </ul>

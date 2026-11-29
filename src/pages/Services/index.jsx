@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaqToggleIcon, FilterBar, ServiceCard, ServiceIcon, SkeletonGrid, StateBox } from '@/components/site/ui';
 import { errText, idOf, nf } from '@/components/site/format';
 import { useCatalog, useTitle } from '@/components/site/hooks';
+import { serviceImageFor } from '@/components/site/images';
 
 export default function ServicesPage() {
   useTitle('کاتالوگ خدمات و درمان‌ها');
@@ -10,6 +11,7 @@ export default function ServicesPage() {
   const [group, setGroup] = useState('all');
 
   const services = data?.services ?? [];
+  const mosaicImages = services.map(serviceImageFor).filter(Boolean);
   const groups = [...new Set(services.map((service) => service.group).filter(Boolean))];
   const shown = group === 'all' ? services : services.filter((service) => service.group === group);
 
@@ -33,10 +35,10 @@ export default function ServicesPage() {
 
             <div className="cl-services-mosaic" role="img" aria-label="تصاویر مراقبت پوست و لیزر در محیط کلینیک">
               <div className="cl-services-photo cl-services-photo-main">
-                <img src="/images/skincare-facial-care.avif" alt="" fetchPriority="high" decoding="async" />
+                {mosaicImages[0] ? <img src={mosaicImages[0]} alt="" fetchPriority="high" decoding="async" /> : null}
               </div>
               <div className="cl-services-photo cl-services-photo-laser">
-                <img src="/images/skin-laser-care.avif" alt="" loading="lazy" decoding="async" />
+                {mosaicImages[1] ? <img src={mosaicImages[1]} alt="" loading="lazy" decoding="async" /> : null}
               </div>
               <div className="cl-services-mosaic-note">
                 <ServiceIcon group="پوست و مو" />

@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import Reviews from '@/components/site/Reviews';
 import { Avatar, PageHead, ServiceIcon, StateBox } from '@/components/site/ui';
+import { staffImageFor } from '@/components/site/images';
 import { durationLabel, errText, idOf, money, nf } from '@/components/site/format';
 import { useCatalog, useTitle } from '@/components/site/hooks';
 
@@ -43,7 +44,7 @@ export default function ServiceDetail() {
               {staff.map((p) => (
                 <li key={idOf(p)}>
                   <Link className="cl-opt" to={`/team/${idOf(p)}`}>
-                    <Avatar name={p.name} color={p.color} size={52} />
+                    <Avatar name={p.name} color={p.color} size={52} src={staffImageFor(p)} />
                     <span className="cl-opt-body"><strong>{p.name}</strong><span className="cl-muted cl-small">{p.title}</span></span>
                     <span className="cl-opt-go" aria-hidden="true"><ChevronLeft size={18} strokeWidth={2.4} /></span>
                   </Link>

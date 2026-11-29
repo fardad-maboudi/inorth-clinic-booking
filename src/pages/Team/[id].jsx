@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { listSlots } from '@/api/plugins/bookings';
 import { Avatar, ServiceIcon, StateBox } from '@/components/site/ui';
+import { staffImageFor } from '@/components/site/images';
 import { dayKey, durationLabel, errText, fmtFullDate, fmtTime, idOf, money, rowsOf } from '@/components/site/format';
 import { useAsync, useCatalog, useTitle } from '@/components/site/hooks';
 
@@ -56,7 +57,7 @@ export default function TeamProfile() {
     <>
       <header className="cl-pagehead cl-profile-head">
         <div className="cl-wrap cl-profile flex items-center gap-5 sm:gap-6">
-          <Avatar name={person.name} color={person.color} size={96} />
+          <Avatar name={person.name} color={person.color} size={96} src={staffImageFor(person)} />
           <div>
             <p className="cl-eyebrow mb-1.5"><Link to="/team">‹ تیم متخصصان</Link></p>
             <h1>{person.name}</h1>

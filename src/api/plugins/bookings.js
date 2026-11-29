@@ -5,11 +5,10 @@ import {
   requestPluginAction,
   sdkSessionMatchesCaller,
 } from "@/api/joorchin";
-import { demoMode } from "@/demo/install.js";
 import { joorchin } from "@/lib/joorchinClient.js";
 
 function withTypedBookingsSdk(operation, fallback) {
-  if (demoMode || !sdkSessionMatchesCaller()) return fallback();
+  if (!sdkSessionMatchesCaller()) return fallback();
   return joorchinSdkCall(operation);
 }
 
