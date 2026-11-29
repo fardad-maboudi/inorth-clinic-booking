@@ -8,7 +8,7 @@ import { resolveAssetUrl } from './images';
 /**
  * Typed slide configuration data.
  * Easily replace or customize images, titles, and call-to-actions here.
- */
+ *///
 export const HERO_SLIDES = [
   {
     id: 'skin-care',
