@@ -11,7 +11,7 @@ import { UploadProgressButton } from '@/components/ui/UploadProgressButton';
 import { usePanelMutation, usePanelQuery } from './data';
 import { errMsg, fa, idOf, num } from './format';
 import { btn, inputCls, textareaCls } from './styles';
-import { Card, Field, QueryBoundary, SectionTitle, Spinner } from './ui';
+import { Card, EmptyState, Field, QueryBoundary, SectionTitle, Spinner } from './ui';
 
 const EMPTY_FORM = {
   title: '',
@@ -323,8 +323,12 @@ export default function HeroBannersSection() {
         <QueryBoundary
           query={slidesQuery}
           isEmpty={!slides.length && editing !== 'new'}
-          emptyTitle="هنوز اسلاید سفارشی ثبت نشده است"
-          emptyHint="برای تنظیم تصویر بنرهای صفحه اصلی، یک اسلاید جدید اضافه کنید."
+          empty={
+            <EmptyState
+              title="هنوز اسلاید سفارشی ثبت نشده است"
+              hint="برای تنظیم تصویر بنرهای صفحه اصلی، یک اسلاید جدید اضافه کنید."
+            />
+          }
           rows={2}
         >
           <div className="space-y-3">
